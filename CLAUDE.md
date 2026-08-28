@@ -51,6 +51,8 @@ search.py             CLI: retrieval only, no LLM
 chat.py               CLI: interactive loop
 eval.py               CLI: runs eval_questions.json, prints metrics
 eval_questions.json   golden set: >=15 questions, >=3 traps
+calibrate_embeddings.py   measures the similarity scale of EMBED_MODEL; re-run
+                      after any model change and update the measured numbers below
 ```
 
 ## Non-negotiable behaviours
