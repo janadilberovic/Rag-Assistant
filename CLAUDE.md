@@ -2,7 +2,10 @@
 
 RAG Onboarding Assistant — a chatbot that answers questions about the internship
 documentation (PDFs, in Serbian) and cites the source (file + page).
-Source of truth for requirements: `Final_Project_RAG_Onboarding_Assistant.pdf`.
+Requirements: `Final_Project_RAG_Onboarding_Assistant.pdf`. The acceptance
+criteria (Given/When/Then) are fixed; the tech stack and the approach in it are a
+**proposal**. A better solution wins — propose it, name its cost, and say what it
+replaces. Never defend a design with "the spec says so" alone.
 
 ## Project rules
 
@@ -59,12 +62,23 @@ eval_questions.json   golden set: >=15 questions, >=3 traps
   excerpts. If the answer is not in them, the answer is an explicit "nije u
   dokumentaciji" — never a guess. Trap questions in the eval set exist to catch this.
 - **Every answer carries sources** in the form `Izvor: <file>.pdf, str. <page>`.
-- **Diacritic-insensitive search.** "kako izgleda er dijagram" and "kako izgleda ER
-  dijagram" must retrieve the same material — normalize the query (and text used for
-  keyword matching) by stripping č/ć/š/ž/đ before comparison.
+- **Diacritic-insensitive search.** Measured on bge-m3: "Šta je ER dijagram?" vs
+  "Sta je ER dijagram?" scores 0.990, so vector search already satisfies this and
+  needs no normalization. Strip č/ć/š/ž/đ only in the keyword/BM25 path, if one is
+  added — there the comparison is letter by letter.
+- **No absolute similarity threshold.** Measured scale for bge-m3 on Serbian:
+  identical 1.00, paraphrase 0.51, same topic 0.46, unrelated 0.35, nonsense 0.28.
+  The floor is ~0.28, not 0, so the usual "0.6 = relevant" cutoff would reject
+  valid paraphrases. Rank by score, hand top-k to the LLM, and let the grounding
+  prompt decide. Any threshold must be measured on the eval set first.
 - **Retrieval is debuggable on its own.** `search.py` must work with the LLM
   completely out of the picture; `ingest.py --inspect N` prints N random chunks with
   metadata.
+- **UTF-8 output, always.** Windows consoles default to cp1252, which has no
+  `č/ć/š/ž/đ` — a Serbian answer crashes `print` with `UnicodeEncodeError`, and
+  the traceback points at the print, not the cause. Every entry point starts with
+  `sys.stdout.reconfigure(encoding="utf-8")`. Files are read/written with an
+  explicit `encoding="utf-8"`.
 - **No stack traces to the user.** Empty index, missing API key, HTTP 429 —
   each produces a plain Serbian sentence explaining what to do.
 - **Rate limits are real.** Gemini free tier is ~5–15 req/min. `eval.py` sleeps
@@ -97,6 +111,11 @@ An explanation is not a summary of what the code does. It contains, in this orde
 - **Why this way**: one rejected alternative and its concrete cost.
 - **How to see it work**: the exact command to run and the exact output expected.
 - **Where it breaks**: the most likely error message and what causes it.
+
+When a design decision comes up, say what you would do differently from the
+spec's proposal and why, with the cost. Prefer a switch in `config.py` over a
+decision fixed in time: a flag can be measured both ways on the eval set, a
+calendar decision cannot.
 
 Hard limits:
 

@@ -26,5 +26,11 @@ EMBED_MODEL = "BAAI/bge-m3"
 COLLECTION_NAME = "docs"
 TOP_K = 5
 
+# Neighbour expansion: after retrieval, also pull the chunks immediately before
+# and after each hit (by `seq`) so a thought split across a chunk border stays
+# whole. A flag, not a milestone - eval.py can measure it both ways.
+NEIGHBOUR_EXPANSION = True
+NEIGHBOUR_WINDOW = 1    # how many chunks to take on each side
+
 # --- LLM ---------------------------------------------------------------
 GEMINI_MODEL = "gemini-2.5-flash"
