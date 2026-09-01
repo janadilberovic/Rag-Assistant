@@ -30,7 +30,7 @@ replaces. Never defend a design with "the spec says so" alone.
 | Chunking | hand-written, ~30 lines |
 | Embeddings | `BAAI/bge-m3` via `sentence-transformers` (fallback: `intfloat/multilingual-e5-base`) |
 | Vector DB | ChromaDB, persistent local client in `./chroma_db` |
-| LLM | Gemini `gemini-2.5-flash` via `google-genai` |
+| LLM | Gemini `gemini-3.5-flash-lite` via `google-genai`. **Not** the spec's `gemini-2.5-flash` — `generateContent` on it returns `404 ... no longer available to new users`. Measured on the real 13-excerpt prompt: `gemini-3.5-flash` 8.5–14.6 s, `gemini-3.5-flash-lite` 0.8–1.4 s, identical answers and citations, trap refused by both. `gemini-flash-latest` is rejected on top of that: a moving alias makes eval runs incomparable across weeks. Thinking is set via `thinking_level`, not `thinking_budget` — the budget form returns `400 INVALID_ARGUMENT` on lite. |
 | UI | CLI first; Streamlit only as an Advanced item |
 
 ## Layout
@@ -83,8 +83,13 @@ calibrate_embeddings.py   measures the similarity scale of EMBED_MODEL; re-run
   explicit `encoding="utf-8"`.
 - **No stack traces to the user.** Empty index, missing API key, HTTP 429 —
   each produces a plain Serbian sentence explaining what to do.
-- **Rate limits are real.** Gemini free tier is ~5–15 req/min. `eval.py` sleeps
-  between questions and retries on 429 with backoff.
+- **Rate limits are real.** Gemini free tier is ~5–15 req/min. The 429 retry lives
+  in `generator.py`, not in `eval.py` — otherwise `chat.py` has to reimplement it.
+  `eval.py` additionally sleeps between questions.
+- **Always pass `http_options` to the Gemini client.** Without an explicit
+  `timeout` and `retry_options`, the SDK's own `tenacity` loop sits silently on a
+  504: measured, one call ran past 2.5 minutes. 503 `UNAVAILABLE` also happens in
+  practice — it was hit during development, so `ServerError` is retried too.
 - **Latency budget:** a typical question answers in < 15 s. The embedding model is
   loaded once per process, never per query.
 

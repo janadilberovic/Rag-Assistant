@@ -6,11 +6,19 @@ be enough to change the behaviour of the whole pipeline.
 
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # --- paths -------------------------------------------------------------
 # config.py sits in <root>/src/rag/, so the root is two levels up.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = PROJECT_ROOT / "docs"
 CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+
+# GOOGLE_API_KEY lands in os.environ here, once, for every entry point. The key
+# itself deliberately does NOT become a constant in this file - a constant ends
+# up printed by some future --debug flag; os.environ.get() at the call site does
+# not. An absolute path so it works no matter which folder you run from.
+load_dotenv(PROJECT_ROOT / ".env")
 
 # --- chunking ----------------------------------------------------------
 CHUNK_SIZE = 900        # target characters per chunk
@@ -33,4 +41,41 @@ NEIGHBOUR_EXPANSION = True
 NEIGHBOUR_WINDOW = 1    # how many chunks to take on each side
 
 # --- LLM ---------------------------------------------------------------
-GEMINI_MODEL = "gemini-2.5-flash"
+# NOT gemini-2.5-flash from the spec: generateContent on it returns
+# "404 ... no longer available to new users" for this key. Measured on the real
+# 13-excerpt prompt, three questions each:
+#     gemini-3.5-flash       8.5 - 14.6 s     <- 14.6 s leaves ~0 s of the budget
+#     gemini-3.5-flash-lite  0.8 -  1.4 s
+# Identical answers, identical citations, trap refused by both. Lite wins on
+# latency by 10x; eval.py measures whether it also holds on 15 questions.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+# 0.0, not 0.7: eval.py has to be repeatable. If the same golden set can score
+# 73% one run and 80% the next, a change in the number stops meaning a change in
+# the system.
+GEMINI_TEMPERATURE = 0.0
+
+# Gemini 3 models think before answering by default, and those tokens cost
+# latency against the 15 s budget. Extracting an answer from supplied excerpts is
+# not a reasoning-chain task; measured, thinking changed the answers not at all
+# and the latency by ~40%. A switch, not a verdict: "high" restores it.
+# thinking_level, not thinking_budget - flash-lite rejects the budget form with
+# 400 INVALID_ARGUMENT, while thinking_level works on both flash and lite.
+GEMINI_THINKING_LEVEL = "low"
+
+# Without an explicit timeout the SDK's own retry loop sits on a 504 for minutes:
+# measured, a single hung call ran past 2.5 min before the tool killed it. Two
+# attempts, then our own message.
+GEMINI_TIMEOUT_MS = 30000
+GEMINI_HTTP_ATTEMPTS = 2
+
+# Waits after a 429/503/504, in seconds: four attempts, 65 s of patience in the
+# worst case. Rising, not three flat 5 s tries - the free-tier quota resets per
+# minute, so three quick retries burn out inside the same minute and all fail.
+GEMINI_RETRY_DELAYS = (5, 15, 45)
+
+# The refusal sentence has TWO readers: the system prompt orders the model to
+# produce it, and eval.py checks for it to score the trap questions. As a literal
+# in both places, the first reword of the prompt silently drops the trap metric
+# to 0% while eval.py reports hallucination - from a system that works.
+NO_ANSWER = "Odgovor nije u dokumentaciji."
