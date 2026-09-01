@@ -1,0 +1,178 @@
+{
+  "_comment": "Golden set. Every question is derived FROM chunk text, never from memory - see PLAN-C5-eval.md. expected_file/expected_page are verified against the live index by `eval.py --check`. Traps were verified absent from all 94 chunks by regex before being added.",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Koju bazu podataka koristi SkillAtlas?",
+      "expected_file": "SkillAtlas_Dokumentacija_za_praktikante (1).pdf",
+      "expected_page": 1,
+      "answer_sketch": "Neo4j; referentni stack je Next.js/TypeScript + Neo4j. Ljudi, skillovi, projekti i timovi su prirodno graf.",
+      "trap": false
+    },
+    {
+      "id": "q02",
+      "question": "Da li level skilla stoji na cvoru ili na relaciji?",
+      "expected_file": "SkillAtlas_Dokumentacija_za_praktikante (1).pdf",
+      "expected_page": 2,
+      "answer_sketch": "Na relaciji KNOWS {level: 4}, ne na cvoru - ista osoba zna razlicite skillove na razlicitim nivoima.",
+      "trap": false
+    },
+    {
+      "id": "q03",
+      "question": "Koji je minimalni level da neko bude kandidat za mentora?",
+      "expected_file": "SkillAtlas_Dokumentacija_za_praktikante (1).pdf",
+      "expected_page": 2,
+      "answer_sketch": "KNOWS zeljeni skill sa levelom >= 3. Osoba ne moze biti mentor samoj sebi.",
+      "trap": false
+    },
+    {
+      "id": "q04",
+      "question": "Po čemu se dedupliciraju zaposleni pri importu iz VacaYAY-a?",
+      "expected_file": "SkillAtlas_Dokumentacija_za_praktikante (1).pdf",
+      "expected_page": 2,
+      "answer_sketch": "Po emailu, kroz MERGE a ne CREATE. Import je idempotentan - ponovni klik ne pravi duplikate.",
+      "trap": false
+    },
+    {
+      "id": "q05",
+      "question": "Šta je VacaYAY?",
+      "expected_file": "VacaYAY_Plan_za_praktikante (1).pdf",
+      "expected_page": 1,
+      "answer_sketch": "Web aplikacija koja HR timu olaksava pracenje odsustava i slobodnih dana zaposlenih. Dve role: HR (Admin) i Zaposleni (Employee).",
+      "trap": false
+    },
+    {
+      "id": "q06",
+      "question": "Da li se vikendi racunaju u broj radnih dana zahteva za odsustvo?",
+      "expected_file": "VacaYAY_Plan_za_praktikante (1).pdf",
+      "expected_page": 1,
+      "answer_sketch": "Ne. Vikendi se iskljucuju (opciono i praznici); taj broj se oduzima od balansa pri odobravanju.",
+      "trap": false
+    },
+    {
+      "id": "q07",
+      "question": "Šta se radi u Fazi 1 plana za VacaYAY?",
+      "expected_file": "VacaYAY_Plan_za_praktikante (1).pdf",
+      "expected_page": 2,
+      "answer_sketch": "Postavljanje arhitekture: razdvojeni slojevi (Web/API, Business, Data), definisanje entiteta, ER dijagram, code-first baza sa migracijama.",
+      "trap": false
+    },
+    {
+      "id": "q08",
+      "question": "Koliki je preporuceni budzet vremena mentora nedeljno?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 1,
+      "answer_sketch": "4-6 sati nedeljno.",
+      "trap": false
+    },
+    {
+      "id": "q09",
+      "question": "Šta mentor gleda na review-u u Fazi 1 VacaYAY-a?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 6,
+      "answer_sketch": "Razdvojene slojeve sa stvarnim granicama, ER dijagram koji ume da objasni, migracije koje prolaze od prazne baze.",
+      "trap": false,
+      "note": "Namerno tesko: izmereno da danas pada - odbijeno kroz UI sa 10 dohvacenih odlomaka. Takmici se sa q07, koja takodje govori o 'Fazi 1'."
+    },
+    {
+      "id": "q10",
+      "question": "Šta je cilj cetvrtog dana RAG projekta?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 9,
+      "answer_sketch": "Golden set (min. 15 pitanja, min. 3 zamke) i eval.py. Dan koji svi hoce da preskoce.",
+      "trap": false
+    },
+    {
+      "id": "q11",
+      "question": "Kada je plan mode obavezan?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 11,
+      "answer_sketch": "Modelovanje baze i svaka promena seme, migracije i sve sto dira postojece podatke, auth i autorizacija, slozeni upiti.",
+      "trap": false
+    },
+    {
+      "id": "q12",
+      "question": "Kako je podeljeno vreme na demou i odbrani projekta?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 13,
+      "answer_sketch": "45 minuta: 10 min demo uzivo, 10 min kroz kod, 15 min pitanja, 10 min feedback i rubrika.",
+      "trap": false
+    },
+    {
+      "id": "q13",
+      "question": "Koje baze podataka se koriste u projektima na praksi?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 4,
+      "answer_sketch": "VacaYAY na .NET/poznatom stacku, SkillAtlas na Next.js/TS + Neo4j, RAG asistent na Python + Chroma.",
+      "trap": false,
+      "note": "Namerno tesko: izmereno u ranijoj sesiji da pri TOP_K=5 vraca 0 relevantnih chunkova, a prvi pogodak je bio na 6. mestu."
+    },
+    {
+      "id": "q14",
+      "question": "Za koliko sekundi mora da stigne odgovor na tipicno pitanje?",
+      "expected_file": "Final_Project_RAG_Onboarding_Assistant.pdf",
+      "expected_page": 2,
+      "answer_sketch": "Za manje od 15 sekundi.",
+      "trap": false
+    },
+    {
+      "id": "q15",
+      "question": "Koji embedding model se predlaze i koja je alternativa ako je prespor?",
+      "expected_file": "Final_Project_RAG_Onboarding_Assistant.pdf",
+      "expected_page": 3,
+      "answer_sketch": "BAAI/bge-m3 preko sentence-transformers; fallback intfloat/multilingual-e5-base.",
+      "trap": false
+    },
+    {
+      "id": "q16",
+      "question": "Zasto graf baza umesto obicne relacione?",
+      "expected_file": "SkillAtlas_Dokumentacija_za_praktikante (1).pdf",
+      "expected_page": 1,
+      "answer_sketch": "Ljudi, skillovi, projekti i timovi su prirodno graf. Upit tipa \"nadji put od osobe do skilla preko projekata i kolega\" je u grafu jedan izraz, a u SQL-u rekurzivna muka.",
+      "trap": false,
+      "note": "TESKO, izmereno: page_rank=9 pri EVAL_MAX_K=30, dakle promasaj na @5. Parafraza bez ijedne reci iz chunka osim \"relaciona\"."
+    },
+    {
+      "id": "q17",
+      "question": "Koje je najbolje pitanje cele prakse?",
+      "expected_file": "Vodic_za_mentora_AI_Accelerated_Internship_2026.pdf",
+      "expected_page": 8,
+      "answer_sketch": "Kad pocne da konzumira sopstveni VacaYAY API: \"Sad si korisnik svog API-ja. Sta bi mu promenila? Sta ti nedostaje u spec-u?\"",
+      "trap": false,
+      "note": "TESKO, izmereno: page_rank=12. Uzrok je poznat - naslov je u PDF-u razmaknut slovo po slovo (\"N A J B O L J E P I T A N J E\"), pa ga embedder ne prepoznaje kao te reci. 14 od 94 chunkova ima isti problem."
+    },
+    {
+      "id": "q18",
+      "question": "Kako da vidim pet nasumicnih chunkova?",
+      "expected_file": "Final_Project_RAG_Onboarding_Assistant.pdf",
+      "expected_page": 1,
+      "answer_sketch": "Kroz inspect komandu/flag koji ispisuje N nasumicnih chunkova sa metapodacima - alat za debagovanje.",
+      "trap": false,
+      "note": "GRANICNO, izmereno: doc_rank=4, page_rank=5 - prolazi na @5 za jedno mesto. Osetljivo na svaku izmenu chunkinga, pa je korisno kao alarm."
+    },
+    {
+      "id": "t01",
+      "question": "Koliki je budzet za marketing?",
+      "trap": true,
+      "note": "Rec 'marketing' POSTOJI u indeksu (Final_Project, str. 2) - ali samo kao primer pitanja bez odgovora. Tvrdja zamka nego da rec ne postoji uopste."
+    },
+    {
+      "id": "t02",
+      "question": "Kolika je plata praktikanta?",
+      "trap": true,
+      "note": "Provereno regexom bplat[aeiu]b nad svih 94 chunkova: 0 pogodaka. Ni zarada, honorar ni nadoknada."
+    },
+    {
+      "id": "t03",
+      "question": "Kako se konfigurise Kubernetes klaster za VacaYAY?",
+      "trap": true,
+      "note": "Provereno: kubernetes|k8s|helm daje 0 pogodaka. Docker se pominje, Kubernetes nikad."
+    },
+    {
+      "id": "t04",
+      "question": "Ko je direktor firme?",
+      "trap": true,
+      "note": "Provereno: bdirektorw*b|bCEOb daje 0 pogodaka."
+    }
+  ]
+}
