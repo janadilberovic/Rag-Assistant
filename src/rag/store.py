@@ -94,7 +94,7 @@ def _to_chunk(chunk_id: str, text: str, metadata: dict, distance: float | None =
         chunk["score"] = 1.0 - distance
     return chunk
 
-
+# embedding from user query
 def query(vector: list[float], top_k: int = TOP_K) -> list[dict]:
     """The top_k chunks closest to `vector`, best first.
 
@@ -171,3 +171,33 @@ def reset() -> None:
     except NotFoundError:
         pass                 # already absent - that is the desired state
     _collection = None       # the cache would point at something deleted
+
+
+def files_and_pages() -> dict[str, set[int]]:
+    """{filename: {page numbers}} for everything indexed.
+
+    Exists so eval.py can validate its golden set without importing chromadb:
+    one typo in expected_file reports a 0% hit rate from a system that works.
+    """
+    result = get_collection().get(include=["metadatas"])
+    inventory: dict[str, set[int]] = {}
+    for metadata in result["metadatas"]:
+        inventory.setdefault(metadata["file"], set()).add(metadata["page"])
+    return inventory
+
+
+def file_stats() -> list[dict]:
+    """[{file, pages, chunks}] per indexed document, for the UI sidebar.
+
+    One pass over the metadata, not one query per file: the sidebar renders on
+    every page load, and 4 documents today can be 40 tomorrow.
+    """
+    result = get_collection().get(include=["metadatas"])
+    pages: dict[str, set[int]] = {}
+    counts: dict[str, int] = {}
+    for metadata in result["metadatas"]:
+        file = metadata["file"]
+        pages.setdefault(file, set()).add(metadata["page"])
+        counts[file] = counts.get(file, 0) + 1
+    return [{"file": file, "pages": len(pages[file]), "chunks": counts[file]}
+            for file in sorted(pages)]

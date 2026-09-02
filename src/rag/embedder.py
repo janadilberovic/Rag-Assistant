@@ -1,14 +1,5 @@
-"""Text -> vectors.
-
-The model is loaded once per process and cached. Loading bge-m3 costs ~10-30 s
-and roughly 2 GB of RAM; encoding one question costs ~0.2 s. Loading it per call
-would eat the whole 15 s answer budget before Gemini is even reached.
-
-Documents and queries go through separate functions on purpose: the e5 family
-needs "passage: " / "query: " prefixes and silently loses accuracy without them,
-while bge-m3 needs none. Keeping the two apart means switching EMBED_MODEL
-touches this file and nothing else.
-"""
+#Text -> vectors.
+#The model is loaded once per process and cached.
 
 from sentence_transformers import SentenceTransformer
 

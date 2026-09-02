@@ -13,6 +13,14 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = PROJECT_ROOT / "docs"
 CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+# Absolute for the same reason as CHROMA_DIR, but it bites harder here: uvicorn
+# is routinely started from another folder, and a relative "web" would then be
+# resolved against that folder and raise at import time.
+#
+# Everything in this folder is public - server.py serves it verbatim. The
+# .dc.html design canvas therefore lives in <root>/design/, NOT in here: it is a
+# reference with mock text in it, and a single guessed URL would demo it.
+WEB_DIR = PROJECT_ROOT / "web"
 
 # GOOGLE_API_KEY lands in os.environ here, once, for every entry point. The key
 # itself deliberately does NOT become a constant in this file - a constant ends
@@ -55,6 +63,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 # the system.
 GEMINI_TEMPERATURE = 0.0
 
+
 # Gemini 3 models think before answering by default, and those tokens cost
 # latency against the 15 s budget. Extracting an answer from supplied excerpts is
 # not a reasoning-chain task; measured, thinking changed the answers not at all
@@ -79,3 +88,18 @@ GEMINI_RETRY_DELAYS = (5, 15, 45)
 # in both places, the first reword of the prompt silently drops the trap metric
 # to 0% while eval.py reports hallucination - from a system that works.
 NO_ANSWER = "Odgovor nije u dokumentaciji."
+
+# --- evaluation --------------------------------------------------------
+EVAL_QUESTIONS = PROJECT_ROOT / "eval_questions.json"
+
+# One retrieval per question at the widest k, then read the RANK of the hit.
+# Retrieving separately for k=5, 10 and 20 would embed the same question three
+# times - 57 embeddings instead of 19, for numbers that are already in the
+# ranking. The rank is also a diagnosis: "missed at 5, was 6th" says what to do.
+EVAL_MAX_K = 30
+EVAL_K_COLUMNS = (5, 10, 20)
+
+# Free tier is 5-15 requests per minute and the set is 22 questions, so the run
+# has to pace itself: 4 s puts it at ~15/min. The 429 retry itself is NOT here -
+# it lives in generator.py, so chat.py and server.py get it too.
+EVAL_SLEEP_S = 4

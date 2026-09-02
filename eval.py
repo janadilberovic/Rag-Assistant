@@ -45,17 +45,7 @@ def load_questions() -> list[dict]:
 
 
 def check(questions: list[dict], inventory: dict[str, set[int]]) -> list[str]:
-    """Every expected_file/expected_page must exist in the index.
-
-    This runs before any measurement, because the failure it catches is silent:
-
-        "SkillAtlas_Dokumentacija_za_praktikante.pdf"      <- in the JSON
-        "SkillAtlas_Dokumentacija_za_praktikante (1).pdf"  <- in the index
-
-    Four characters apart. Without this check eval.py reports 0% hit rate for
-    that document, from a pipeline that is working perfectly, and the hour that
-    follows is spent looking for the fault in the wrong place.
-    """
+    """Every expected_file/expected_page must exist in the index."""
     problems: list[str] = []
     for question in questions:
         if question["trap"]:

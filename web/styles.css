@@ -1,0 +1,318 @@
+/* Design tokens lifted verbatim from design/RAG Asistent.dc.html, read off the
+   rendered page (the file is a bundled React app - the markup does not exist
+   until it runs, so getComputedStyle was the only way in). */
+
+/* --- font, local ------------------------------------------------------- */
+/* Two files, 130 KB, variable weight 100-900. Not a Google Fonts <link>: that
+   would be the first external request in the project, and the page would look
+   different offline. c/c/s/z/dj all live in U+0100-02BA, i.e. latin-ext. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --- tokens ------------------------------------------------------------ */
+:root {
+  --color-bg: #161826;
+  --color-surface: #232532;
+  --color-text: #e9e9ed;
+  --color-section: #262a60;
+  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+
+  --color-accent: #9184d9;
+  --color-accent-100: #f5f4ff;
+  --color-accent-200: #e7e5fe;
+  --color-accent-300: #d2cefd;
+  --color-accent-900: #2b2741;
+
+  --color-neutral-200: #e4e7f5;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #b2b6ca;
+  --color-neutral-500: #9397ab;
+  --color-neutral-600: #75798c;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+
+  /* No error colour exists in the design - it has one artboard, the empty
+     state. Derived from the palette rather than invented: the darkness of
+     --color-neutral-900, pushed to red. */
+  --color-error-bg: #35232b;
+  --color-error-text: #f0a6a6;
+  --color-error-border: #7a4a52;
+
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: "Inter", system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  --space-1: 2.8px;
+  --space-2: 5.6px;
+  --space-3: 8.4px;
+  --space-4: 11.2px;
+  --space-6: 16.8px;
+  --space-8: 22.4px;
+
+  --side-width: 297px;
+}
+
+* { box-sizing: border-box; }
+
+/* The `hidden` attribute means display:none - but only at the weakest possible
+   specificity, so any `display: flex` below would quietly win over it. This is
+   what makes hero/messages actually swap. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+/* --- header ------------------------------------------------------------ */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--color-divider);
+}
+.head-title { margin: 0; font-family: var(--font-heading); font-size: 15px; font-weight: 500; }
+.head-sub   { color: var(--color-neutral-600); font-size: 12px; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); }
+
+.status { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; color: var(--color-neutral-400); }
+.status::before {
+  content: "";
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-accent);
+}
+.status[data-state="loading"]::before { background: var(--color-neutral-600); }
+.status[data-state="error"]::before   { background: var(--color-error-text); }
+
+.ghost {
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: 12px;
+  color: var(--color-neutral-300);
+  background: transparent;
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.ghost:hover { border-color: var(--color-accent); color: var(--color-accent-200); }
+
+/* --- layout ------------------------------------------------------------ */
+/* min-height:0 on a flex child is what lets the message list scroll instead of
+   growing the page. Without it the input box slides off the bottom. */
+.layout { flex: 1; display: flex; min-height: 0; }
+
+.chat { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+.side {
+  width: var(--side-width);
+  flex: none;
+  overflow-y: auto;
+  padding: var(--space-8) var(--space-6);
+  border-left: 1px solid var(--color-divider);
+}
+
+/* --- hero (empty state) ------------------------------------------------ */
+.hero {
+  flex: 1;
+  /* min-height:0 because a flex item defaults to min-height:auto - it refuses
+     to shrink below its own content. Measured at 640px wide: without this the
+     hero pushed the input form off the bottom of the screen. */
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  max-width: 560px;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  line-height: 32.5px;
+  font-weight: 500;
+  letter-spacing: -0.52px;
+}
+.hero p { margin: 0; color: var(--color-neutral-400); font-size: 14px; line-height: 1.55; }
+
+.chips { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.chip {
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-neutral-200);
+  background: var(--color-neutral-900);
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+}
+.chip:hover { border-color: var(--color-accent); }
+
+/* --- messages ---------------------------------------------------------- */
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.msg {
+  max-width: 640px;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-neutral-800);
+  background: var(--color-surface);
+  line-height: 1.55;
+}
+.msg-text { margin: 0; white-space: pre-wrap; }   /* keeps newlines the model wrote */
+.msg-text:empty { display: none; }
+
+.msg--user    { align-self: flex-end; background: var(--color-section); border-color: transparent; }
+.msg--bot     { align-self: flex-start; }
+.msg--pending { align-self: flex-start; background: transparent; border-style: dashed; color: var(--color-neutral-500); }
+.msg--refused { align-self: flex-start; background: var(--color-neutral-900); color: var(--color-neutral-400); }
+/* Same muted look as a refusal, different meaning: retrieval-only is not the
+   model saying no, it is the model never being asked. Sharing the class would
+   make `refused` mean two things. */
+.msg--info    { align-self: flex-start; background: var(--color-neutral-900); color: var(--color-neutral-400); }
+.msg--error   { align-self: flex-start; background: var(--color-error-bg); color: var(--color-error-text); border-color: var(--color-error-border); }
+
+.msg-sources { margin-top: var(--space-3); font-size: 12px; color: var(--color-accent-300); }
+.msg-sources:empty { display: none; }
+
+/* --- excerpts ---------------------------------------------------------- */
+.msg-excerpts:empty { display: none; }
+.msg-excerpts details { margin-top: var(--space-4); font-size: 12px; }
+.msg-excerpts summary { cursor: pointer; color: var(--color-neutral-500); }
+.msg-excerpts summary:hover { color: var(--color-neutral-300); }
+.msg-excerpts ul { margin: var(--space-3) 0 0; padding-left: var(--space-6); }
+.msg-excerpts li { margin-bottom: var(--space-3); color: var(--color-neutral-400); }
+.msg-excerpts .quote {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-neutral-600);
+  line-height: 1.5;
+}
+
+/* --- input ------------------------------------------------------------- */
+.ask { display: flex; gap: var(--space-3); padding: var(--space-6) var(--space-8) var(--space-3); }
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-neutral-900);
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-md);
+}
+.ask-input::placeholder { color: var(--color-neutral-600); }
+.ask-input:focus { outline: none; border-color: var(--color-accent); }
+.ask-send {
+  padding: var(--space-4) var(--space-6);
+  font: inherit;
+  color: var(--color-accent-200);
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.ask-send:hover:not(:disabled) { background: var(--color-accent-900); }
+.ask-send:disabled, .ask-input:disabled { opacity: .45; cursor: default; }
+.ask-hint { padding: 0 var(--space-8) var(--space-6); font-size: 12px; color: var(--color-neutral-600); }
+
+/* --- sidebar ----------------------------------------------------------- */
+.side-label {
+  margin: 0 0 var(--space-4);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+}
+.side-group + .side-group { margin-top: var(--space-8); }
+.side-field { margin-bottom: var(--space-4); font-size: 13px; color: var(--color-neutral-400); }
+
+.topk { display: flex; gap: var(--space-2); }
+.topk button {
+  flex: 1;
+  padding: var(--space-2) 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-neutral-400);
+  background: transparent;
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.topk button[aria-pressed="true"] {
+  color: var(--color-accent-100);
+  background: var(--color-accent-900);
+  border-color: var(--color-accent);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: 13px;
+  color: var(--color-neutral-400);
+  cursor: pointer;
+}
+.toggle input { accent-color: var(--color-accent); width: 14px; height: 14px; }
+
+.side-list { margin: 0; padding: 0; list-style: none; }
+.side-list li { margin-bottom: var(--space-4); }
+.file-name { font-size: 12px; color: var(--color-neutral-200); word-break: break-word; }
+.file-meta { font-size: 12px; color: var(--color-neutral-600); }
+.pipe { font-size: 13px; color: var(--color-neutral-400); margin-bottom: var(--space-2); }
+
+/* --- narrow ------------------------------------------------------------ */
+/* The design is one 738px artboard and assumes a wide window. Measured at
+   640px: a fixed 297px sidebar eats 46% of the width. Below 900px the sidebar
+   drops under the chat and the page scrolls as one document. */
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100vh; }
+  .head { flex-wrap: wrap; }
+  .layout { flex-direction: column; }
+  .messages { max-height: 60vh; }
+  .side {
+    width: auto;
+    border-left: none;
+    border-top: 1px solid var(--color-divider);
+  }
+}

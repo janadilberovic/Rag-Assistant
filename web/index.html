@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <!-- Without this, c/c/s/z/dj arrive as A-tilde garbage: the browser side of
+       the same problem sys.stdout.reconfigure(encoding="utf-8") solves in the CLI. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Asistent</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- defer: run after the HTML is parsed, so getElementById finds the nodes -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="head">
+  <h1 class="head-title">Onboarding asistent</h1>
+  <span class="head-sub">RAG &middot; interna dokumentacija</span>
+  <div class="head-right">
+    <!-- Filled from GET /api/index. Starts as "loading" rather than claiming a
+         number, so the page never shows a chunk count nobody told it. -->
+    <span id="status" class="status" data-state="loading">ucitavam indeks...</span>
+    <button id="reset" class="ghost" type="button">Novi razgovor</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="chat">
+    <!-- State 1 of 7: empty. app.js hides this on the first question and brings
+         it back on "Novi razgovor". -->
+    <div id="hero" class="hero">
+      <h1>Pitaj šta te zanima o praksi — odgovor dolazi iz dokumentacije, sa izvorom.</h1>
+      <p>Sistem prvo pronađe relevantne delove PDF-ova, pa ih daje modelu kao kontekst.
+         Ako odgovora nema u dokumentaciji, reći će ti to umesto da izmišlja.</p>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">Koji su acceptance kriterijumi za expert finder?</button>
+        <button class="chip" type="button">Šta ide u CLAUDE.md?</button>
+        <button class="chip" type="button">Zašto se dokumenti dele na chunkove?</button>
+        <button class="chip" type="button">Koju bazu podataka koristi SkillAtlas?</button>
+      </div>
+    </div>
+
+    <div id="messages" class="messages" hidden></div>
+
+    <form id="ask" class="ask" autocomplete="off">
+      <input id="question" class="ask-input" type="text"
+             placeholder="npr. koji je minimalni level za mentora" aria-label="Pitanje">
+      <button id="send" class="ask-send" type="submit">Pitaj</button>
+    </form>
+    <p class="ask-hint">Enter za slanje &middot; dijakritika nije obavezna</p>
+  </section>
+
+  <aside class="side">
+    <div class="side-group">
+      <p class="side-label">Retrieval</p>
+      <p class="side-field">Top-k chunkova</p>
+      <!-- aria-pressed is both the accessible state and the CSS selector, so
+           there is no second source of truth for "which pill is active". -->
+      <div class="topk" id="topk">
+        <button type="button" data-k="3" aria-pressed="false">3</button>
+        <button type="button" data-k="5" aria-pressed="true">5</button>
+        <button type="button" data-k="8" aria-pressed="false">8</button>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="retrieval-only">
+        Samo retrieval (bez LLM-a)
+      </label>
+    </div>
+
+    <div class="side-group">
+      <p class="side-label">Indeksirano</p>
+      <ul class="side-list" id="files"></ul>
+    </div>
+
+    <div class="side-group">
+      <p class="side-label">Pipeline</p>
+      <div id="pipeline"></div>
+    </div>
+  </aside>
+
+</main>
+
+<!--
+  A <template> is parsed by the browser but never rendered. app.js clones it per
+  message and adds one modifier class: msg--user / --bot / --pending / --refused
+  / --error. That is states 2 through 6.
+
+  Building this markup as a string inside app.js instead would put the class
+  names from the design in two files, and the first rename of .msg in the CSS
+  would break the layout with nothing in the console.
+-->
+<template id="bubble">
+  <article class="msg">
+    <p class="msg-text"></p>
+    <div class="msg-sources"></div>
+    <div class="msg-excerpts"></div>
+  </article>
+</template>
+
+</body>
+</html>

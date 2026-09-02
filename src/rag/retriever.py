@@ -17,11 +17,6 @@ from src.rag.embedder import embed_query
 
 def retrieve(question: str, top_k: int = TOP_K) -> list[dict]:
     """Rank the index against one question, best first.
-
-    The question is not normalized. Measured on bge-m3, "Šta je ER dijagram?"
-    and "Sta je ER dijagram?" score 0.990 against each other, so the vector path
-    is already diacritic-insensitive; stripping č/ć/š/ž/đ would only be needed
-    on a keyword path, where the comparison is letter by letter.
     """
     return store.query(embed_query(question), top_k)
 

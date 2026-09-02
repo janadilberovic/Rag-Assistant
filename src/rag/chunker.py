@@ -26,16 +26,22 @@ def _cut_point(text: str, start: int) -> int:
     window = text[start:hard_end]
     floor = CHUNK_SIZE // 2          # never accept a cut that halves the chunk
 
-    ends = [match.end() for match in _SENTENCE_END.finditer(window)]
+
+    #first: find match objects with function find filter witch has hard coded sentenceend
+    #second: get all of matches in window and for all take only  match.end
+            #match knows three things: .group() txt, .start() index, .end() index
+    # so - for all matches in this windows, take end and put it in this list
+    ends = [match.end() for match in _SENTENCE_END.finditer(window)] #end of the sentences
     if ends and ends[-1] > floor:
         return start + ends[-1]
-
+    #if we don't have any sign of end of the sentence find space 
     space = window.rfind(" ")
     if space > floor:
         return start + space
+    #else return hard end
     return hard_end
 
-
+#text from one page
 def chunk_page(text: str, page: int) -> list[dict]:
     """Split the text of ONE page into overlapping chunks."""
     chunks: list[dict] = []

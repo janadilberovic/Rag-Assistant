@@ -13,7 +13,7 @@ import pymupdf
 
 def clean_text(text: str) -> str:
     """Turn raw PDF text into readable paragraphs."""
-    text = text.replace("\u00ad", "")                # invisible soft hyphens
+    text = text.replace("\u00ad", "")                # invisible soft hyphens (sf is invisible character wich pdf uses for word refraction)
     text = re.sub(r"-\n(\w)", r"\1", text)           # re-join words split by a line break
     text = re.sub(r"\n{2,}", "\n\n", text)           # keep paragraph breaks as-is
     text = re.sub(r"(?<!\n)\n(?!\n)", " ", text)     # a lone line break is just a space
@@ -21,11 +21,11 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
-def load_pdf(path: Path) -> list[tuple[int, str]]:
+def load_pdf(path: Path) -> list[tuple[int, str]]: 
     """Return [(page_number, text)] for one PDF; empty pages are skipped."""
-    pages: list[tuple[int, str]] = []
+    pages: list[tuple[int, str]] = [] #an empty list of tuples with info of page number and text 
     with pymupdf.open(path) as document:
-        for index, page in enumerate(document):
+        for index, page in enumerate(document): #index is page number
             text = clean_text(page.get_text())
             if text:
                 pages.append((index + 1, text))
