@@ -103,3 +103,8 @@ EVAL_K_COLUMNS = (5, 10, 20)
 # has to pace itself: 4 s puts it at ~15/min. The 429 retry itself is NOT here -
 # it lives in generator.py, so chat.py and server.py get it too.
 EVAL_SLEEP_S = 4
+# --- query expansion ---------------------------------------------------
+
+QUERY_EXPANSION = True
+QUERY_EXPANSION_COUNT = 3
+QUERY_EXPANSION_CANDIDATE_MULTIPLIER = 2

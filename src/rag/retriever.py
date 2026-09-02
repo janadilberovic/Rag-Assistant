@@ -11,14 +11,42 @@ same list, the hit rate would climb without retrieval improving at all.
 """
 
 from src.rag import store
-from src.rag.config import NEIGHBOUR_EXPANSION, NEIGHBOUR_WINDOW, TOP_K
+from src.rag.config import NEIGHBOUR_EXPANSION, NEIGHBOUR_WINDOW, TOP_K,QUERY_EXPANSION
 from src.rag.embedder import embed_query
+from src.rag.query_expander import expand_query
+
 
 
 def retrieve(question: str, top_k: int = TOP_K) -> list[dict]:
-    """Rank the index against one question, best first.
-    """
-    return store.query(embed_query(question), top_k)
+    """Search using the original question and semantic reformulations."""
+    if not QUERY_EXPANSION:
+        return store.query(embed_query(question), top_k)
+
+    queries = expand_query(question)
+
+    candidates: dict[str, dict] = {}
+
+    for query in queries:
+        hits = store.query(
+            embed_query(query),
+            top_k=top_k
+        )
+
+        for hit in hits:
+            existing = candidates.get(hit["id"])
+
+            # isti chunk moze biti pronadjen preko vise formulacija.
+            # Zadrzavamo njegov najbolji similarity score.
+            if existing is None or hit["score"] > existing["score"]:
+                candidates[hit["id"]] = hit
+
+    ranked = sorted(
+        candidates.values(),
+        key=lambda hit: hit["score"],
+        reverse=True
+    )
+
+    return ranked[:top_k]
 
 
 def expand(hits: list[dict]) -> list[dict]:
